@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Name — Game Design Portfolio</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --text: #e6e8ee;
+      --muted: #9aa3b2;
+      --accent: #6ee7b7;
+      --border: #262b36;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header / Hero */
+    header {
+      padding: 72px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2.4rem;
+      letter-spacing: -0.02em;
+    }
+
+    header .tagline {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin: 0 0 20px;
+    }
+
+    .links a {
+      margin-right: 16px;
+      font-size: 0.95rem;
+    }
+
+    /* Sections */
+    section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section h2 {
+      font-size: 1.4rem;
+      margin: 0 0 24px;
+    }
+
+    /* Project grid */
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #222;
+    }
+
+    .card-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .card .role {
+      color: var(--accent);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0 0 14px;
+      flex: 1;
+    }
+
+    .card .actions a {
+      font-size: 0.9rem;
+      margin-right: 12px;
+    }
+
+    /* Design notes */
+    .notes li {
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      padding: 32px 0 56px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <h1>Your Name</h1>
+      <p class="tagline">Game designer focused on narrative-driven puzzle games and systems design.</p>
+      <div class="links">
+        <a href="mailto:you@example.com">Email</a>
+        <a href="https://github.com/your-username" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://your-username.itch.io" target="_blank" rel="noopener">itch.io</a>
+        <a href="resume.pdf" target="_blank" rel="noopener">Resume</a>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <h2>Projects</h2>
+      <div class="projects">
+
+        <article class="card">
+          <img src="images/game1.png" alt="Screenshot of Game One" />
+          <div class="card-body">
+            <h3>Game One</h3>
+            <div class="role">Design · Programming</div>
+            <p>A short description of the game, your role, and the core design idea. One or two sentences is enough.</p>
+            <div class="actions">
+              <a href="#" target="_blank" rel="noopener">Play</a>
+              <a href="#" target="_blank" rel="noopener">Design notes</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="images/game2.png" alt="Screenshot of Game Two" />
+          <div class="card-body">
+            <h3>Game Two</h3>
+            <div class="role">Systems Design</div>
+            <p>Describe the core loop, the problem you were solving, and what makes this project interesting.</p>
+            <div class="actions">
+              <a href="#" target="_blank" rel="noopener">Play</a>
+              <a href="#" target="_blank" rel="noopener">Design notes</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <img src="images/game3.png" alt="Screenshot of Game Three" />
+          <div class="card-body">
+            <h3>Game Three</h3>
+            <div class="role">Narrative Design</div>
+            <p>A prototype or jam game. Mention the tools used and what you learned from it.</p>
+            <div class="actions">
+              <a href="#" target="_blank" rel="noopener">Play</a>
+              <a href="#" target="_blank" rel="noopener">Design notes</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>Design Notes</h2>
+      <ul class="notes">
+        <li><strong>Why I built Game One this way:</strong> a short paragraph on the design reasoning.</li>
+        <li><strong>What went wrong in Game Two:</strong> a problem you hit and how you solved it.</li>
+        <li><strong>What I'd change next time:</strong> a reflection on your process.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>© 2025 Your Name. Built with plain HTML and CSS, hosted on GitHub Pages.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
