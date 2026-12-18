@@ -75,6 +75,25 @@
       max-width: 640px;
     }
 
+    /* Video embed */
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
     /* Card grid (projects: 3 across, 2 rows on wide screens) */
     .projects {
       display: grid;
@@ -144,9 +163,36 @@
       flex: 1;
     }
 
-    /* Single-card gallery teaser */
-    .gallery-teaser {
-      max-width: 420px;
+    /* Gallery teaser card spans the full row */
+    .projects .card.gallery-teaser {
+      grid-column: 1 / -1;
+      max-width: none;
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .card.gallery-teaser img {
+      width: 40%;
+      aspect-ratio: auto;
+      min-height: 180px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .card.gallery-teaser .card-body {
+      padding: 24px;
+      justify-content: center;
+    }
+
+    @media (max-width: 600px) {
+      .projects .card.gallery-teaser {
+        flex-direction: column;
+      }
+      .card.gallery-teaser img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 0;
+      }
     }
 
     /* Footer */
@@ -327,6 +373,21 @@
       </div>
     </div>
   </header>
+
+  <section>
+    <div class="container">
+      <h2>Showreel</h2>
+      <p class="section-desc">A quick overview of my work in motion.</p>
+      <div class="video-wrap">
+        <iframe
+          src="https://www.youtube.com/embed/5kN8dMXvkso"
+          title="Showreel"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </section>
 
   <section>
     <div class="container">
@@ -577,7 +638,6 @@
     const modelGalleryEl = document.getElementById("modelGallery");
 
     function makeCard(item, kind) {
-      // Whole card is a clickable button-like element
       const card = document.createElement("button");
       card.type = "button";
       card.className = "card";
@@ -599,7 +659,6 @@
     artGalleryEl.appendChild(makeCard(artGallery, "art"));
     modelGalleryEl.appendChild(makeCard(modelGallery, "model"));
 
-    // Make the single gallery teaser cards narrower
     artGalleryEl.querySelector(".card").classList.add("gallery-teaser");
     modelGalleryEl.querySelector(".card").classList.add("gallery-teaser");
 
@@ -683,13 +742,11 @@
       modalBody.innerHTML = "";
     }
 
-    // Open from any card click
     document.addEventListener("click", (e) => {
       const card = e.target.closest(".card[data-kind][data-id]");
       if (card) openModal(card.dataset.kind, card.dataset.id);
     });
 
-    // Close via X, backdrop click, or Escape
     modalClose.addEventListener("click", closeModal);
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) closeModal();
