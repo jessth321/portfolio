@@ -8,6 +8,7 @@
     :root {
       --bg: #0f1115;
       --surface: #171a21;
+      --surface-2: #1e222b;
       --text: #e6e8ee;
       --muted: #9aa3b2;
       --accent: #6ee7b7;
@@ -116,16 +117,27 @@
       flex: 1;
     }
 
-    .card .actions a {
-      font-size: 0.9rem;
-      margin-right: 12px;
+    .card .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    /* Design notes */
-    .notes li {
-      margin-bottom: 10px;
-      color: var(--muted);
+    .card .actions a,
+    .card .actions button {
+      font-size: 0.9rem;
     }
+
+    .btn-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .btn-link:hover { text-decoration: underline; }
 
     /* Footer */
     footer {
@@ -133,6 +145,112 @@
       color: var(--muted);
       font-size: 0.9rem;
     }
+
+    /* ---------- Modal ---------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 760px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(15, 17, 21, 0.85);
+      color: var(--text);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .modal-close:hover { background: var(--surface-2); }
+
+    .modal-hero {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #222;
+    }
+
+    .modal-content { padding: 24px; }
+
+    .modal-content h2 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+    }
+
+    .modal-role {
+      color: var(--accent);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .modal-content h3 {
+      font-size: 1rem;
+      margin: 22px 0 8px;
+      color: var(--text);
+    }
+
+    .modal-content p,
+    .modal-content li {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .modal-content ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .modal-content li { margin-bottom: 6px; }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions a {
+      display: inline-block;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .modal-actions a:hover {
+      background: var(--surface-2);
+      text-decoration: none;
+    }
+
+    /* Lock scroll when modal open */
+    body.modal-open { overflow: hidden; }
   </style>
 </head>
 <body>
@@ -153,59 +271,7 @@
   <section>
     <div class="container">
       <h2>Projects</h2>
-      <div class="projects">
-
-        <article class="card">
-          <img src="images/game1.png" alt="Screenshot of Game One" />
-          <div class="card-body">
-            <h3>Game One</h3>
-            <div class="role">Design · Programming</div>
-            <p>A short description of the game, your role, and the core design idea. One or two sentences is enough.</p>
-            <div class="actions">
-              <a href="#" target="_blank" rel="noopener">Play</a>
-              <a href="#" target="_blank" rel="noopener">Design notes</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card">
-          <img src="images/game2.png" alt="Screenshot of Game Two" />
-          <div class="card-body">
-            <h3>Game Two</h3>
-            <div class="role">Systems Design</div>
-            <p>Describe the core loop, the problem you were solving, and what makes this project interesting.</p>
-            <div class="actions">
-              <a href="#" target="_blank" rel="noopener">Play</a>
-              <a href="#" target="_blank" rel="noopener">Design notes</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card">
-          <img src="images/game3.png" alt="Screenshot of Game Three" />
-          <div class="card-body">
-            <h3>Game Three</h3>
-            <div class="role">Narrative Design</div>
-            <p>A prototype or jam game. Mention the tools used and what you learned from it.</p>
-            <div class="actions">
-              <a href="#" target="_blank" rel="noopener">Play</a>
-              <a href="#" target="_blank" rel="noopener">Design notes</a>
-            </div>
-          </div>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="container">
-      <h2>Design Notes</h2>
-      <ul class="notes">
-        <li><strong>Why I built Game One this way:</strong> a short paragraph on the design reasoning.</li>
-        <li><strong>What went wrong in Game Two:</strong> a problem you hit and how you solved it.</li>
-        <li><strong>What I'd change next time:</strong> a reflection on your process.</li>
-      </ul>
+      <div class="projects" id="projects"></div>
     </div>
   </section>
 
@@ -214,6 +280,183 @@
       <p>© 2025 Your Name. Built with plain HTML and CSS, hosted on GitHub Pages.</p>
     </div>
   </footer>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      <img class="modal-hero" id="modalHero" src="" alt="" />
+      <div class="modal-content">
+        <h2 id="modalTitle"></h2>
+        <div class="modal-role" id="modalRole"></div>
+        <div id="modalBody"></div>
+        <div class="modal-actions" id="modalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Game data ----------
+    // Edit these entries to add/change your projects.
+    const games = [
+      {
+        id: "game-one",
+        title: "Game One",
+        role: "Design · Programming",
+        image: "images/game1.png",
+        shortDescription: "A short description of the game, your role, and the core design idea. One or two sentences is enough.",
+        playUrl: "#",
+        overview: {
+          summary: "Game One is a 2D narrative puzzle game about rebuilding a town's memories. You rotate fragments of the environment to restore the past and unlock new areas.",
+          coreLoop: [
+            "Explore a hand-drawn town district.",
+            "Rotate and combine environment fragments to solve spatial puzzles.",
+            "Unlock a memory vignette that advances the story.",
+          ],
+          pillars: [
+            "Every puzzle should teach the player something about the town.",
+            "No fail states — wrong answers reveal hints instead of punishing.",
+            "Visual clarity over mechanical complexity.",
+          ],
+          whatWentWrong: "The first playtest had players brute-forcing rotations because the hint system was too subtle. I added a 'focus' highlight that gently reveals the correct orientation after three failed attempts.",
+          whatIdChange: "Next time I'd prototype the hint system in the first week instead of treating it as polish. It's a core design system, not a feature.",
+        },
+      },
+      {
+        id: "game-two",
+        title: "Game Two",
+        role: "Systems Design",
+        image: "images/game2.png",
+        shortDescription: "Describe the core loop, the problem you were solving, and what makes this project interesting.",
+        playUrl: "#",
+        overview: {
+          summary: "Game Two is a small roguelite deckbuilder where every card is a movement option. The design challenge was making positioning as interesting as card selection.",
+          coreLoop: [
+            "Draw a hand of movement cards.",
+            "Position your character on a grid to flank enemies.",
+            "Resolve attacks, then draw the next hand.",
+          ],
+          pillars: [
+            "Movement should be a resource, not an afterthought.",
+            "Every card must have a clear role in the grid.",
+            "Run length under 20 minutes.",
+          ],
+          whatWentWrong: "Early builds had too many cards that did the same thing in different ways, which made the deck feel random. I cut the card pool by half and gave each card a unique spatial keyword.",
+          whatIdChange: "I'd build a card balance spreadsheet before writing any code. Tuning in-engine was slow and made it hard to compare runs.",
+        },
+      },
+      {
+        id: "game-three",
+        title: "Game Three",
+        role: "Narrative Design",
+        image: "images/game3.png",
+        shortDescription: "A prototype or jam game. Mention the tools used and what you learned from it.",
+        playUrl: "#",
+        overview: {
+          summary: "Game Three is a 48-hour jam prototype about a lighthouse keeper receiving letters from the future. It's a branching dialogue game built in Twine.",
+          coreLoop: [
+            "Read a letter.",
+            "Choose a response that changes the keeper's mood.",
+            "The next letter reflects the mood and previous choices.",
+          ],
+          pillars: [
+            "Choices should change tone, not just plot.",
+            "Every branch must be reachable in under 10 minutes.",
+            "No dead ends — all paths loop back to the lighthouse.",
+          ],
+          whatWentWrong: "The branching structure grew faster than I could write content, and two endings were unreachable in the jam build. I learned to map the branch graph before writing dialogue.",
+          whatIdChange: "I'd use a node graph tool from the start and write only the critical path first, then expand.",
+        },
+      },
+    ];
+
+    // ---------- Render cards ----------
+    const projectsEl = document.getElementById("projects");
+
+    games.forEach((game) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${game.image}" alt="Screenshot of ${game.title}" />
+        <div class="card-body">
+          <h3>${game.title}</h3>
+          <div class="role">${game.role}</div>
+          <p>${game.shortDescription}</p>
+          <div class="actions">
+            <a href="${game.playUrl}" target="_blank" rel="noopener">Play</a>
+            <button class="btn-link" data-game-id="${game.id}">View Design Notes</button>
+          </div>
+        </div>
+      `;
+      projectsEl.appendChild(card);
+    });
+
+    // ---------- Modal logic ----------
+    const overlay = document.getElementById("modalOverlay");
+    const modalClose = document.getElementById("modalClose");
+    const modalHero = document.getElementById("modalHero");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalRole = document.getElementById("modalRole");
+    const modalBody = document.getElementById("modalBody");
+    const modalActions = document.getElementById("modalActions");
+
+    function openModal(gameId) {
+      const game = games.find((g) => g.id === gameId);
+      if (!game) return;
+
+      const o = game.overview;
+
+      modalHero.src = game.image;
+      modalHero.alt = `Screenshot of ${game.title}`;
+      modalTitle.textContent = game.title;
+      modalRole.textContent = game.role;
+
+      modalBody.innerHTML = `
+        <h3>Overview</h3>
+        <p>${o.summary}</p>
+
+        <h3>Core Loop</h3>
+        <ul>${o.coreLoop.map((item) => `<li>${item}</li>`).join("")}</ul>
+
+        <h3>Design Pillars</h3>
+        <ul>${o.pillars.map((item) => `<li>${item}</li>`).join("")}</ul>
+
+        <h3>What Went Wrong</h3>
+        <p>${o.whatWentWrong}</p>
+
+        <h3>What I'd Change Next Time</h3>
+        <p>${o.whatIdChange}</p>
+      `;
+
+      modalActions.innerHTML = `
+        <a href="${game.playUrl}" target="_blank" rel="noopener">Play the game</a>
+        <a href="#" target="_blank" rel="noopener">Full design doc (PDF)</a>
+      `;
+
+      overlay.classList.add("open");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeModal() {
+      overlay.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    }
+
+    // Open from card buttons
+    projectsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-game-id]");
+      if (btn) openModal(btn.dataset.gameId);
+    });
+
+    // Close via X, backdrop click, or Escape
+    modalClose.addEventListener("click", closeModal);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlay.classList.contains("open")) closeModal();
+    });
+  </script>
 
 </body>
 </html>
