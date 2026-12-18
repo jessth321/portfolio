@@ -460,3 +460,692 @@
 
 </body>
 </html>
+What changed
+Projects are now rendered from a games array in the <script> block. To add a game, add an object with id, title, role, image, shortDescription, playUrl, and an overview object. The cards and modals update automatically.
+
+Each card's "View Design Notes" is a <button> with data-game-id, so it doesn't navigate away.
+
+The modal shows a full game overview: hero image, title, role, Overview, Core Loop, Design Pillars, What Went Wrong, and What I'd Change Next Time, plus action links at the bottom.
+
+Closing works three ways: the × button, clicking the dark backdrop, and pressing Escape. Body scroll is locked while the modal is open.
+
+The old static "Design Notes" section was removed since the modal now covers that content per game.
+
+To customize
+Replace images/game1.png, game2.png, game3.png with your screenshots.
+
+Edit the games array — change titles, roles, and the overview fields.
+
+Replace playUrl: "#" with real links (itch.io page, GitHub Release download, or a local games/your-game/index.html).
+
+If you later want to embed a playable game inside the modal instead of linking out, you can swap the modalActions HTML for an <iframe> pointing at your game's index.html.
+
+can you also add two more sections below for a 2d art gallery and a 3d model gallery using the same pop up thing
+Here's the updated index.html with two new sections: a 2D Art Gallery and a 3D Model Gallery, both using the same modal popup pattern. Each gallery item opens a popup with a large image (or an embedded 3D viewer for models), description, and metadata.
+
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Name — Game Design Portfolio</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1e222b;
+      --text: #e6e8ee;
+      --muted: #9aa3b2;
+      --accent: #6ee7b7;
+      --border: #262b36;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header / Hero */
+    header {
+      padding: 72px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2.4rem;
+      letter-spacing: -0.02em;
+    }
+
+    header .tagline {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin: 0 0 20px;
+    }
+
+    .links a {
+      margin-right: 16px;
+      font-size: 0.95rem;
+    }
+
+    /* Sections */
+    section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section h2 {
+      font-size: 1.4rem;
+      margin: 0 0 24px;
+    }
+
+    /* Project grid */
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #222;
+    }
+
+    .card-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .card .role {
+      color: var(--accent);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0 0 14px;
+      flex: 1;
+    }
+
+    .card .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card .actions a,
+    .card .actions button {
+      font-size: 0.9rem;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .btn-link:hover { text-decoration: underline; }
+
+    /* Footer */
+    footer {
+      padding: 32px 0 56px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ---------- Modal ---------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 760px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(15, 17, 21, 0.85);
+      color: var(--text);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .modal-close:hover { background: var(--surface-2); }
+
+    .modal-hero {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #222;
+    }
+
+    .modal-content { padding: 24px; }
+
+    .modal-content h2 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+    }
+
+    .modal-role {
+      color: var(--accent);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .modal-content h3 {
+      font-size: 1rem;
+      margin: 22px 0 8px;
+      color: var(--text);
+    }
+
+    .modal-content p,
+    .modal-content li {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .modal-content ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .modal-content li { margin-bottom: 6px; }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions a {
+      display: inline-block;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .modal-actions a:hover {
+      background: var(--surface-2);
+      text-decoration: none;
+    }
+
+    /* 3D model viewer inside modal */
+    .modal-model {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1a1d24;
+      display: block;
+      border: none;
+    }
+
+    /* Lock scroll when modal open */
+    body.modal-open { overflow: hidden; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <h1>Your Name</h1>
+      <p class="tagline">Game designer focused on narrative-driven puzzle games and systems design.</p>
+      <div class="links">
+        <a href="mailto:you@example.com">Email</a>
+        <a href="https://github.com/your-username" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://your-username.itch.io" target="_blank" rel="noopener">itch.io</a>
+        <a href="resume.pdf" target="_blank" rel="noopener">Resume</a>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <h2>Projects</h2>
+      <div class="projects" id="projects"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>2D Art Gallery</h2>
+      <div class="projects" id="artGallery"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>3D Model Gallery</h2>
+      <div class="projects" id="modelGallery"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>© 2025 Your Name. Built with plain HTML and CSS, hosted on GitHub Pages.</p>
+    </div>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      <div id="modalMedia"></div>
+      <div class="modal-content">
+        <h2 id="modalTitle"></h2>
+        <div class="modal-role" id="modalRole"></div>
+        <div id="modalBody"></div>
+        <div class="modal-actions" id="modalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Game data ----------
+    const games = [
+      {
+        id: "game-one",
+        title: "Game One",
+        role: "Design · Programming",
+        image: "images/game1.png",
+        shortDescription: "A short description of the game, your role, and the core design idea. One or two sentences is enough.",
+        playUrl: "#",
+        overview: {
+          summary: "Game One is a 2D narrative puzzle game about rebuilding a town's memories. You rotate fragments of the environment to restore the past and unlock new areas.",
+          coreLoop: [
+            "Explore a hand-drawn town district.",
+            "Rotate and combine environment fragments to solve spatial puzzles.",
+            "Unlock a memory vignette that advances the story.",
+          ],
+          pillars: [
+            "Every puzzle should teach the player something about the town.",
+            "No fail states — wrong answers reveal hints instead of punishing.",
+            "Visual clarity over mechanical complexity.",
+          ],
+          whatWentWrong: "The first playtest had players brute-forcing rotations because the hint system was too subtle. I added a 'focus' highlight that gently reveals the correct orientation after three failed attempts.",
+          whatIdChange: "Next time I'd prototype the hint system in the first week instead of treating it as polish. It's a core design system, not a feature.",
+        },
+      },
+      {
+        id: "game-two",
+        title: "Game Two",
+        role: "Systems Design",
+        image: "images/game2.png",
+        shortDescription: "Describe the core loop, the problem you were solving, and what makes this project interesting.",
+        playUrl: "#",
+        overview: {
+          summary: "Game Two is a small roguelite deckbuilder where every card is a movement option. The design challenge was making positioning as interesting as card selection.",
+          coreLoop: [
+            "Draw a hand of movement cards.",
+            "Position your character on a grid to flank enemies.",
+            "Resolve attacks, then draw the next hand.",
+          ],
+          pillars: [
+            "Movement should be a resource, not an afterthought.",
+            "Every card must have a clear role in the grid.",
+            "Run length under 20 minutes.",
+          ],
+          whatWentWrong: "Early builds had too many cards that did the same thing in different ways, which made the deck feel random. I cut the card pool by half and gave each card a unique spatial keyword.",
+          whatIdChange: "I'd build a card balance spreadsheet before writing any code. Tuning in-engine was slow and made it hard to compare runs.",
+        },
+      },
+      {
+        id: "game-three",
+        title: "Game Three",
+        role: "Narrative Design",
+        image: "images/game3.png",
+        shortDescription: "A prototype or jam game. Mention the tools used and what you learned from it.",
+        playUrl: "#",
+        overview: {
+          summary: "Game Three is a 48-hour jam prototype about a lighthouse keeper receiving letters from the future. It's a branching dialogue game built in Twine.",
+          coreLoop: [
+            "Read a letter.",
+            "Choose a response that changes the keeper's mood.",
+            "The next letter reflects the mood and previous choices.",
+          ],
+          pillars: [
+            "Choices should change tone, not just plot.",
+            "Every branch must be reachable in under 10 minutes.",
+            "No dead ends — all paths loop back to the lighthouse.",
+          ],
+          whatWentWrong: "The branching structure grew faster than I could write content, and two endings were unreachable in the jam build. I learned to map the branch graph before writing dialogue.",
+          whatIdChange: "I'd use a node graph tool from the start and write only the critical path first, then expand.",
+        },
+      },
+    ];
+
+    // ---------- 2D Art data ----------
+    const artWorks = [
+      {
+        id: "art-one",
+        title: "Character Concept — Lamplighter",
+        role: "Illustration · Character Design",
+        image: "images/art1.png",
+        shortDescription: "Character concept exploring silhouette-first design for a dimly lit fantasy setting.",
+        details: {
+          summary: "A concept piece for a lamplighter character. The goal was a readable silhouette at small sizes and a warm focal point that reads against cool backgrounds.",
+          notes: [
+            "Silhouette tested at 64px before rendering any detail.",
+            "Warm lantern hue used as the single saturated accent.",
+            "Layered cloth shapes to suggest movement without animation.",
+          ],
+          tools: "Photoshop · Procreate",
+          whatIdChange: "I'd paint the value study at thumbnail size first — I jumped to rendering too early and had to redo the lighting.",
+        },
+      },
+      {
+        id: "art-two",
+        title: "Environment — Flooded Archive",
+        role: "Environment Art",
+        image: "images/art2.png",
+        shortDescription: "A moody environment study exploring verticality and reflected light in a flooded library.",
+        details: {
+          summary: "An environment concept for a level set in a partially flooded archive. Focus was on leading the eye upward through a vertical composition and using reflections to suggest depth.",
+          notes: [
+            "Composition built around a strong diagonal from lower-left to upper-right.",
+            "Reflections painted as simplified shapes, not mirrors.",
+            "Three value zones: dark foreground, mid-tone midground, bright focal shelf.",
+          ],
+          tools: "Photoshop · Blender (blockout)",
+          whatIdChange: "I'd block the scene in 3D first — perspective errors in the shelves took longer to fix than a rough 3D pass would have.",
+        },
+      },
+      {
+        id: "art-three",
+        title: "Prop Sheet — Traveler's Kit",
+        role: "Prop Design",
+        image: "images/art3.png",
+        shortDescription: "A set of small props designed to share a visual language and color palette.",
+        details: {
+          summary: "A prop sheet for a traveler's kit. The exercise was making unrelated objects feel like they belong to the same world through shared materials and wear patterns.",
+          notes: [
+            "Shared palette of four hues across every prop.",
+            "Wear concentrated on edges and handles, not evenly distributed.",
+            "Each prop has one 'story detail' — a repair, a charm, a stain.",
+          ],
+          tools: "Procreate",
+          whatIdChange: "I'd add orthographic turnarounds for the two hero props so they could go straight to a 3D artist.",
+        },
+      },
+    ];
+
+    // ---------- 3D Model data ----------
+    // For models, `modelUrl` can point to a .glb/.gltf file viewed with
+    // <model-viewer>. If you don't have model-viewer loaded, the modal
+    // falls back to showing `image`.
+    const models = [
+      {
+        id: "model-one",
+        title: "Modular Dungeon Kit",
+        role: "3D Modeling · Environment",
+        image: "images/model1.png",
+        modelUrl: "models/dungeon-kit.glb",
+        shortDescription: "A modular set of walls, floors, and props designed to snap together on a grid.",
+        details: {
+          summary: "A modular dungeon kit built on a 2m grid. Every piece snaps to the same pivot convention so levels can be assembled quickly in-engine.",
+          notes: [
+            "All pieces share a 2m grid and consistent pivot at base center.",
+            "Trim sheet texture keeps draw calls low.",
+            "Three material variants: stone, mossy stone, and burned.",
+          ],
+          tools: "Blender · Substance Painter",
+          whatIdChange: "I'd author the trim sheet before modeling — retrofitting UVs across 40 pieces was tedious.",
+        },
+      },
+      {
+        id: "model-two",
+        title: "Creature — Bog Walker",
+        role: "3D Modeling · Sculpting",
+        image: "images/model2.png",
+        modelUrl: "models/bog-walker.glb",
+        shortDescription: "A stylized creature sculpt focused on readable forms and a strong silhouette.",
+        details: {
+          summary: "A stylized creature sculpt for a swamp biome. The design brief was a slow, heavy walker with a silhouette that reads from any angle.",
+          notes: [
+            "Blocked silhouette from four angles before sculpting detail.",
+            "Asymmetric limbs to suggest injury and history.",
+            "Topology kept clean enough for a basic rig.",
+          ],
+          tools: "Blender · ZBrush",
+          whatIdChange: "I'd retopologize earlier — the dense sculpt made it hard to iterate on proportions.",
+        },
+      },
+      {
+        id: "model-three",
+        title: "Prop — Lantern Post",
+        role: "3D Modeling · Hard Surface",
+        image: "images/model3.png",
+        modelUrl: "models/lantern-post.glb",
+        shortDescription: "A hero prop lantern post with a glass shader and emissive light source.",
+        details: {
+          summary: "A hero prop lantern post designed to anchor a plaza scene. Includes a glass shader and an emissive core that can be driven by a game light.",
+          notes: [
+            "Hard-surface bevels kept consistent for clean highlights.",
+            "Glass uses a simple fresnel shader for performance.",
+            "Emissive strength exposed as a material parameter.",
+          ],
+          tools: "Blender · Substance Designer",
+          whatIdChange: "I'd test the glass shader in-engine earlier — it looked different under the game's post-processing.",
+        },
+      },
+    ];
+
+    // ---------- Render helpers ----------
+    const projectsEl = document.getElementById("projects");
+    const artGalleryEl = document.getElementById("artGallery");
+    const modelGalleryEl = document.getElementById("modelGallery");
+
+    function renderCard(container, item, buttonLabel) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${item.image}" alt="${item.title}" />
+        <div class="card-body">
+          <h3>${item.title}</h3>
+          <div class="role">${item.role}</div>
+          <p>${item.shortDescription}</p>
+          <div class="actions">
+            <button class="btn-link" data-kind="${item.kind}" data-id="${item.id}">${buttonLabel}</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    }
+
+    games.forEach((g) => renderCard(projectsEl, { ...g, kind: "game" }, "View Design Notes"));
+    artWorks.forEach((a) => renderCard(artGalleryEl, { ...a, kind: "art" }, "View Artwork"));
+    models.forEach((m) => renderCard(modelGalleryEl, { ...m, kind: "model" }, "View Model"));
+
+    // ---------- Modal logic ----------
+    const overlay = document.getElementById("modalOverlay");
+    const modalClose = document.getElementById("modalClose");
+    const modalMedia = document.getElementById("modalMedia");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalRole = document.getElementById("modalRole");
+    const modalBody = document.getElementById("modalBody");
+    const modalActions = document.getElementById("modalActions");
+
+    function imageMedia(src, alt) {
+      return `<img class="modal-hero" src="${src}" alt="${alt}" />`;
+    }
+
+    function modelMedia(model) {
+      // If model-viewer is available and a modelUrl exists, use it.
+      // Otherwise fall back to the preview image.
+      if (model.modelUrl && window.customElements && customElements.get("model-viewer")) {
+        return `<model-viewer class="modal-model" src="${model.modelUrl}" poster="${model.image}" camera-controls auto-rotate alt="${model.title}"></model-viewer>`;
+      }
+      return imageMedia(model.image, model.title);
+    }
+
+    function openGameModal(game) {
+      const o = game.overview;
+      modalMedia.innerHTML = imageMedia(game.image, game.title);
+      modalTitle.textContent = game.title;
+      modalRole.textContent = game.role;
+      modalBody.innerHTML = `
+        <h3>Overview</h3>
+        <p>${o.summary}</p>
+        <h3>Core Loop</h3>
+        <ul>${o.coreLoop.map((i) => `<li>${i}</li>`).join("")}</ul>
+        <h3>Design Pillars</h3>
+        <ul>${o.pillars.map((i) => `<li>${i}</li>`).join("")}</ul>
+        <h3>What Went Wrong</h3>
+        <p>${o.whatWentWrong}</p>
+        <h3>What I'd Change Next Time</h3>
+        <p>${o.whatIdChange}</p>
+      `;
+      modalActions.innerHTML = `
+        <a href="${game.playUrl}" target="_blank" rel="noopener">Play the game</a>
+        <a href="#" target="_blank" rel="noopener">Full design doc (PDF)</a>
+      `;
+    }
+
+    function openArtModal(art) {
+      const d = art.details;
+      modalMedia.innerHTML = imageMedia(art.image, art.title);
+      modalTitle.textContent = art.title;
+      modalRole.textContent = art.role;
+      modalBody.innerHTML = `
+        <h3>About this piece</h3>
+        <p>${d.summary}</p>
+        <h3>Process Notes</h3>
+        <ul>${d.notes.map((i) => `<li>${i}</li>`).join("")}</ul>
+        <h3>Tools</h3>
+        <p>${d.tools}</p>
+        <h3>What I'd Change</h3>
+        <p>${d.whatIdChange}</p>
+      `;
+      modalActions.innerHTML = `
+        <a href="${art.image}" target="_blank" rel="noopener">Open full-res image</a>
+      `;
+    }
+
+    function openModelModal(model) {
+      const d = model.details;
+      modalMedia.innerHTML = modelMedia(model);
+      modalTitle.textContent = model.title;
+      modalRole.textContent = model.role;
+      modalBody.innerHTML = `
+        <h3>About this model</h3>
+        <p>${d.summary}</p>
+        <h3>Modeling Notes</h3>
+        <ul>${d.notes.map((i) => `<li>${i}</li>`).join("")}</ul>
+        <h3>Tools</h3>
+        <p>${d.tools}</p>
+        <h3>What I'd Change</h3>
+        <p>${d.whatIdChange}</p>
+      `;
+      modalActions.innerHTML = `
+        <a href="${model.image}" target="_blank" rel="noopener">Open preview image</a>
+        ${model.modelUrl ? `<a href="${model.modelUrl}" target="_blank" rel="noopener">Download model (.glb)</a>` : ""}
+      `;
+    }
+
+    function openModal(kind, id) {
+      if (kind === "game") {
+        const game = games.find((g) => g.id === id);
+        if (game) openGameModal(game);
+      } else if (kind === "art") {
+        const art = artWorks.find((a) => a.id === id);
+        if (art) openArtModal(art);
+      } else if (kind === "model") {
+        const model = models.find((m) => m.id === id);
+        if (model) openModelModal(model);
+      }
+      overlay.classList.add("open");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeModal() {
+      overlay.classList.remove("open");
+      document.body.classList.remove("modal-open");
+      // Clear media so model-viewer stops rendering in background
+      modalMedia.innerHTML = "";
+    }
+
+    // Open from any card button
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-kind][data-id]");
+      if (btn) openModal(btn.dataset.kind, btn.dataset.id);
+    });
+
+    // Close via X, backdrop click, or Escape
+    modalClose.addEventListener("click", closeModal);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlay.classList.contains("open")) closeModal();
+    });
+  </script>
+
+  <!-- Optional: load <model-viewer> for 3D previews. Remove if you only use images. -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+
+</body>
+</html>
