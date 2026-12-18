@@ -65,16 +65,30 @@
 
     section h2 {
       font-size: 1.4rem;
-      margin: 0 0 24px;
+      margin: 0 0 8px;
     }
 
-    /* Project grid */
+    section .section-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0 0 24px;
+      max-width: 640px;
+    }
+
+    /* Card grid (projects: 3 across, 2 rows on wide screens) */
     .projects {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 20px;
     }
 
+    @media (min-width: 820px) {
+      .projects {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Clickable card */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -82,6 +96,19 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      outline: none;
     }
 
     .card img {
@@ -113,31 +140,9 @@
     .card p {
       color: var(--muted);
       font-size: 0.92rem;
-      margin: 0 0 14px;
+      margin: 0;
       flex: 1;
     }
-
-    .card .actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .card .actions a,
-    .card .actions button {
-      font-size: 0.9rem;
-    }
-
-    .btn-link {
-      background: none;
-      border: none;
-      padding: 0;
-      color: var(--accent);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .btn-link:hover { text-decoration: underline; }
 
     /* Single-card gallery teaser */
     .gallery-teaser {
@@ -194,14 +199,6 @@
 
     .modal-close:hover { background: var(--surface-2); }
 
-    .modal-hero {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      display: block;
-      background: #222;
-    }
-
     .modal-content { padding: 24px; }
 
     .modal-content h2 {
@@ -212,6 +209,22 @@
     .modal-role {
       color: var(--accent);
       font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .modal-description {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0 0 20px;
+    }
+
+    .modal-hero {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #222;
+      border-radius: 8px;
       margin-bottom: 16px;
     }
 
@@ -285,13 +298,6 @@
       font-size: 0.93rem;
     }
 
-    .gallery-item .caption ul {
-      margin: 8px 0 0;
-      padding-left: 20px;
-      color: var(--muted);
-      font-size: 0.93rem;
-    }
-
     /* 3D model viewer inside gallery */
     .gallery-item model-viewer,
     .gallery-item .model-preview {
@@ -325,6 +331,7 @@
   <section>
     <div class="container">
       <h2>Projects</h2>
+      <p class="section-desc">Six game projects — click any card to open its design notes, including the core loop, design pillars, and what I'd change next time.</p>
       <div class="projects" id="projects"></div>
     </div>
   </section>
@@ -332,6 +339,7 @@
   <section>
     <div class="container">
       <h2>2D Art Gallery</h2>
+      <p class="section-desc">Concept art, character designs, environment studies, and prop sheets. Click the card to open the full gallery.</p>
       <div class="projects" id="artGallery"></div>
     </div>
   </section>
@@ -339,6 +347,7 @@
   <section>
     <div class="container">
       <h2>3D Model Gallery</h2>
+      <p class="section-desc">Modular kits, stylized creatures, and hard-surface props. Click the card to open the full gallery with notes on each piece.</p>
       <div class="projects" id="modelGallery"></div>
     </div>
   </section>
@@ -356,20 +365,21 @@
       <div class="modal-content">
         <h2 id="modalTitle"></h2>
         <div class="modal-role" id="modalRole"></div>
+        <p class="modal-description" id="modalDescription"></p>
         <div id="modalBody"></div>
       </div>
     </div>
   </div>
 
   <script>
-    // ---------- Game data ----------
+    // ---------- Game data (six projects) ----------
     const games = [
       {
         id: "game-one",
         title: "Game One",
         role: "Design · Programming",
         image: "images/game1.png",
-        shortDescription: "A short description of the game, your role, and the core design idea. One or two sentences is enough.",
+        shortDescription: "A 2D narrative puzzle game about rebuilding a town's memories.",
         playUrl: "#",
         overview: {
           summary: "Game One is a 2D narrative puzzle game about rebuilding a town's memories. You rotate fragments of the environment to restore the past and unlock new areas.",
@@ -392,7 +402,7 @@
         title: "Game Two",
         role: "Systems Design",
         image: "images/game2.png",
-        shortDescription: "Describe the core loop, the problem you were solving, and what makes this project interesting.",
+        shortDescription: "A roguelite deckbuilder where every card is a movement option.",
         playUrl: "#",
         overview: {
           summary: "Game Two is a small roguelite deckbuilder where every card is a movement option. The design challenge was making positioning as interesting as card selection.",
@@ -415,7 +425,7 @@
         title: "Game Three",
         role: "Narrative Design",
         image: "images/game3.png",
-        shortDescription: "A prototype or jam game. Mention the tools used and what you learned from it.",
+        shortDescription: "A 48-hour jam prototype about a lighthouse keeper receiving letters from the future.",
         playUrl: "#",
         overview: {
           summary: "Game Three is a 48-hour jam prototype about a lighthouse keeper receiving letters from the future. It's a branching dialogue game built in Twine.",
@@ -433,15 +443,85 @@
           whatIdChange: "I'd use a node graph tool from the start and write only the critical path first, then expand.",
         },
       },
+      {
+        id: "game-four",
+        title: "Game Four",
+        role: "Level Design",
+        image: "images/game4.png",
+        shortDescription: "A stealth sandbox level built around three interlocking patrol routes.",
+        playUrl: "#",
+        overview: {
+          summary: "Game Four is a single stealth sandbox level designed to teach players route-reading without a tutorial. The level has three interlocking patrol loops that cross at predictable intervals.",
+          coreLoop: [
+            "Observe patrol patterns from cover.",
+            "Time movement between crossing points.",
+            "Reach the objective without being spotted.",
+          ],
+          pillars: [
+            "No tutorial — the level layout teaches the rules.",
+            "Every patrol route is readable from a distance.",
+            "At least two viable routes to the objective.",
+          ],
+          whatWentWrong: "Playtesters kept hugging one safe route and never saw the rest of the level. I added a secondary objective that forces them to cross two patrol loops.",
+          whatIdChange: "I'd greybox the patrol timing in a spreadsheet before building geometry — tuning routes in-engine was slow.",
+        },
+      },
+      {
+        id: "game-five",
+        title: "Game Five",
+        role: "Systems Design · Balance",
+        image: "images/game5.png",
+        shortDescription: "A crafting economy prototype with scarcity as the core tension.",
+        playUrl: "#",
+        overview: {
+          summary: "Game Five is a crafting economy prototype where every recipe consumes a resource that doesn't respawn. The tension comes from deciding what to permanently give up.",
+          coreLoop: [
+            "Gather limited resources.",
+            "Choose a recipe to craft, permanently consuming inputs.",
+            "Use the crafted item to unlock a new area or recipe.",
+          ],
+          pillars: [
+            "Every craft is a permanent trade-off.",
+            "No grind — resource amounts are fixed and readable.",
+            "Recipes should create interesting opportunity costs.",
+          ],
+          whatWentWrong: "Early balance made one recipe strictly better than all others, so players never engaged with the trade-off. I rebalanced costs so each recipe unlocks a different kind of path.",
+          whatIdChange: "I'd write a small simulation script to test recipe costs before playtesting with humans.",
+        },
+      },
+      {
+        id: "game-six",
+        title: "Game Six",
+        role: "Prototyping · UI",
+        image: "images/game6.png",
+        shortDescription: "A card-based dialogue prototype exploring tone as a resource.",
+        playUrl: "#",
+        overview: {
+          summary: "Game Six is a card-based dialogue prototype where each card is a tone (warm, neutral, cold) rather than a line of text. Players spend tone cards to steer conversations.",
+          coreLoop: [
+            "Draw a hand of tone cards.",
+            "Play a tone card in response to an NPC line.",
+            "The NPC's next line shifts based on the tone played.",
+          ],
+          pillars: [
+            "Tone is a resource, not a dialogue option.",
+            "Cards should create combos across a conversation.",
+            "UI must make tone costs readable at a glance.",
+          ],
+          whatWentWrong: "Players couldn't tell what a tone card would do before playing it. I added a preview line showing the likely NPC reaction when hovering a card.",
+          whatIdChange: "I'd prototype the card UI in paper before building it in engine — the first digital version was overcomplicated.",
+        },
+      },
     ];
 
-    // ---------- 2D Art gallery (one teaser card -> full gallery modal) ----------
+    // ---------- 2D Art gallery ----------
     const artGallery = {
       id: "art-gallery",
       title: "2D Art Gallery",
       role: "Illustration · Concept Art · Props",
+      description: "A collection of concept art, character designs, environment studies, and prop sheets. Each piece includes notes on the design decisions behind it.",
       image: "images/art-cover.png",
-      shortDescription: "A collection of concept art, character designs, environment studies, and prop sheets.",
+      shortDescription: "Concept art, character designs, environment studies, and prop sheets.",
       items: [
         {
           image: "images/art1.png",
@@ -461,11 +541,12 @@
       ],
     };
 
-    // ---------- 3D Model gallery (one teaser card -> full gallery modal) ----------
+    // ---------- 3D Model gallery ----------
     const modelGallery = {
       id: "model-gallery",
       title: "3D Model Gallery",
       role: "3D Modeling · Sculpting · Hard Surface",
+      description: "Modular kits, stylized creatures, and hard-surface props. Each model includes notes on the modeling approach and what I'd do differently next time.",
       image: "images/model-cover.png",
       shortDescription: "Modular kits, stylized creatures, and hard-surface props with notes on each piece.",
       items: [
@@ -495,56 +576,46 @@
     const artGalleryEl = document.getElementById("artGallery");
     const modelGalleryEl = document.getElementById("modelGallery");
 
-    function renderProjectCard(container, game) {
-      const card = document.createElement("article");
+    function makeCard(item, kind) {
+      // Whole card is a clickable button-like element
+      const card = document.createElement("button");
+      card.type = "button";
       card.className = "card";
+      card.dataset.kind = kind;
+      card.dataset.id = item.id;
+      card.setAttribute("aria-label", `Open ${item.title}`);
       card.innerHTML = `
-        <img src="${game.image}" alt="${game.title}" />
+        <img src="${item.image}" alt="${item.title}" />
         <div class="card-body">
-          <h3>${game.title}</h3>
-          <div class="role">${game.role}</div>
-          <p>${game.shortDescription}</p>
-          <div class="actions">
-            <a href="${game.playUrl}" target="_blank" rel="noopener">Play</a>
-            <button class="btn-link" data-kind="game" data-id="${game.id}">View Design Notes</button>
-          </div>
+          <h3>${item.title}</h3>
+          <div class="role">${item.role}</div>
+          <p>${item.shortDescription}</p>
         </div>
       `;
-      container.appendChild(card);
+      return card;
     }
 
-    function renderGalleryTeaser(container, gallery, kind, buttonLabel) {
-      const card = document.createElement("article");
-      card.className = "card gallery-teaser";
-      card.innerHTML = `
-        <img src="${gallery.image}" alt="${gallery.title}" />
-        <div class="card-body">
-          <h3>${gallery.title}</h3>
-          <div class="role">${gallery.role}</div>
-          <p>${gallery.shortDescription}</p>
-          <div class="actions">
-            <button class="btn-link" data-kind="${kind}" data-id="${gallery.id}">${buttonLabel}</button>
-          </div>
-        </div>
-      `;
-      container.appendChild(card);
-    }
+    games.forEach((g) => projectsEl.appendChild(makeCard(g, "game")));
+    artGalleryEl.appendChild(makeCard(artGallery, "art"));
+    modelGalleryEl.appendChild(makeCard(modelGallery, "model"));
 
-    games.forEach((g) => renderProjectCard(projectsEl, g));
-    renderGalleryTeaser(artGalleryEl, artGallery, "art", "Open Gallery");
-    renderGalleryTeaser(modelGalleryEl, modelGallery, "model", "Open Gallery");
+    // Make the single gallery teaser cards narrower
+    artGalleryEl.querySelector(".card").classList.add("gallery-teaser");
+    modelGalleryEl.querySelector(".card").classList.add("gallery-teaser");
 
     // ---------- Modal logic ----------
     const overlay = document.getElementById("modalOverlay");
     const modalClose = document.getElementById("modalClose");
     const modalTitle = document.getElementById("modalTitle");
     const modalRole = document.getElementById("modalRole");
+    const modalDescription = document.getElementById("modalDescription");
     const modalBody = document.getElementById("modalBody");
 
     function openGameModal(game) {
       const o = game.overview;
       modalTitle.textContent = game.title;
       modalRole.textContent = game.role;
+      modalDescription.textContent = game.shortDescription;
       modalBody.innerHTML = `
         <img class="modal-hero" src="${game.image}" alt="${game.title}" />
         <h3>Overview</h3>
@@ -567,11 +638,11 @@
     function openGalleryModal(gallery, kind) {
       modalTitle.textContent = gallery.title;
       modalRole.textContent = gallery.role;
+      modalDescription.textContent = gallery.description;
 
       const itemsHtml = gallery.items.map((item) => {
         let media;
         if (kind === "model") {
-          // Use <model-viewer> if available and a modelUrl exists; otherwise preview image
           const canView = item.modelUrl && window.customElements && customElements.get("model-viewer");
           media = canView
             ? `<model-viewer src="${item.modelUrl}" poster="${item.image}" camera-controls auto-rotate alt="${item.title}"></model-viewer>`
@@ -612,10 +683,10 @@
       modalBody.innerHTML = "";
     }
 
-    // Open from any card button
+    // Open from any card click
     document.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-kind][data-id]");
-      if (btn) openModal(btn.dataset.kind, btn.dataset.id);
+      const card = e.target.closest(".card[data-kind][data-id]");
+      if (card) openModal(card.dataset.kind, card.dataset.id);
     });
 
     // Close via X, backdrop click, or Escape
