@@ -364,7 +364,7 @@
   <header>
     <div class="container">
       <h1>Jesse Sutherland</h1>
-      <p class="tagline">Game developer specializing in Unity development and asset creation in Blender</p>
+      <p class="tagline">Game developer specializing in Unity development, asset creation, and game design</p>
       <div class="links">
         <a href="mailto:jes.sth321@gmail.com">Email</a>
         <a href="https://github.com/jessth321" target="_blank" rel="noopener">GitHub</a>
@@ -436,28 +436,28 @@
         title: "Orb",
         role: "Unity · Programming",
         image: "images/game1.png",
-        shortDescription: "A 2D narrative puzzle game about rebuilding a town's memories.",
+        shortDescription: "A single-boss action game. Fast paced and reactionary.",
         playUrl: "#",
         overview: {
-          summary: "Game One is a 2D narrative puzzle game about rebuilding a town's memories. You rotate fragments of the environment to restore the past and unlock new areas.",
+          summary: "Orb is a mini game centered around beating one boss. There are 3 difficulties balanced to ease players into the combat system and control scheme. ",
           coreLoop: [
-            "Explore a hand-drawn town district.",
-            "Rotate and combine environment fragments to solve spatial puzzles.",
-            "Unlock a memory vignette that advances the story.",
+            "Dodge seeking tentacles successfully to gain charge.",
+            "Jump and parry flying orbs to deal counter damage.",
+            "Find gaps in the bosses attacks to charge up a big laser blast.",
           ],
           pillars: [
-            "Every puzzle should teach the player something about the town.",
-            "No fail states — wrong answers reveal hints instead of punishing.",
-            "Visual clarity over mechanical complexity.",
+            "Difficulty needs to in the players zone of optimal engagement. Since the whole game is the challenge it is essential that players feel engaged enough to have fun but still feel like they have a chance at winning",
+            "Combat needs to vary enough to feel exciting",
+            "",
           ],
-          whatWentWrong: "The first playtest had players brute-forcing rotations because the hint system was too subtle. I added a 'focus' highlight that gently reveals the correct orientation after three failed attempts.",
-          whatIdChange: "Next time I'd prototype the hint system in the first week instead of treating it as polish. It's a core design system, not a feature.",
+          whatWentWrong: "Early playtests taught me about the phenomenon of developer difficulty. It was much harder for people to grasp in the beginning than I excpected. After numerous rebalances of the attack speed, tracking etc. I found there to be a greater problem with the game. Player motivation, there is no rewards to earn aside from a 'grading' system, and there was no reason to play the game besides the satisfation of beating a challenge.",
+          whatIdChange: "Next time I would add some sort of currency, so players could be rewarded for winning and be consoled for a loss. Adding an upgrade system where players can upgrade health speed and damage, as well as cosmetics.",
         },
       },
       {
-        id: "game-two",
-        title: "Game Two",
-        role: "Systems Design",
+        id: "terrain",
+        title: "Procedural Dynamic Terrain",
+        role: "Unity · Marching Cubes · Compute Shaders",
         image: "images/game2.png",
         shortDescription: "A roguelite deckbuilder where every card is a movement option.",
         playUrl: "#",
